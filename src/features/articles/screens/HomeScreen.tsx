@@ -1,21 +1,57 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { HomeStackParamList } from '../../../navigation/types';
+import { useGetArticlesQuery } from '../articlesApi';
+import { ArticleCard } from '../components/ArticleCard';
+import { EmptyView, ErrorView, LoadingView } from '../../../components/StateViews';
 import { lightTheme } from '../../../theme';
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'HomeList'>;
 
 export function HomeScreen({ navigation }: Props) {
+  const { data, isLoading, isFetching, isError, refetch } =
+    useGetArticlesQuery();
+
+  if (isLoading) {
+    return <LoadingView message="Fetching latest space news..." />;
+  }
+
+  if (isError) {
+    return (
+      <ErrorView
+        message="Could not fetch space news. Please check your internet connection."
+        onRetry={refetch}
+      />
+    );
+  }
+
+  const articles = data?.results ?? [];
+
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Space News</Text>
-      <Text style={styles.subtitle}>Articles will appear here in Step 4</Text>
-      <TouchableOpacity
-        style={styles.button}
-        onPress={() => navigation.navigate('Details', { itemId: 1 })}>
-        <Text style={styles.buttonText}>Test Details Navigation</Text>
-      </TouchableOpacity>
+      <FlatList
+        data={articles}
+        keyExtractor={item => String(item.id)}
+        contentContainerStyle={
+          articles.length === 0 ? styles.emptyList : styles.listContent
+        }
+        refreshing={isFetching && !isLoading}
+        onRefresh={refetch}
+        renderItem={({ item }) => (
+          <ArticleCard
+            article={item}
+            onPress={() => navigation.navigate('Details', { itemId: item.id })}
+          />
+        )}
+        ListEmptyComponent={
+          <EmptyView
+            title="No articles found"
+            message="Pull down to refresh and check for new space stories."
+            iconName="compass"
+          />
+        }
+      />
     </View>
   );
 }
@@ -23,30 +59,12 @@ export function HomeScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
     backgroundColor: lightTheme.colors.background,
-    padding: lightTheme.spacing.xl,
   },
-  title: {
-    ...lightTheme.typography.h2,
-    color: lightTheme.colors.textPrimary,
-    marginBottom: lightTheme.spacing.sm,
+  listContent: {
+    padding: lightTheme.spacing.lg,
   },
-  subtitle: {
-    ...lightTheme.typography.body,
-    color: lightTheme.colors.textSecondary,
-    marginBottom: lightTheme.spacing.xl,
-  },
-  button: {
-    minHeight: lightTheme.minTouchTarget,
-    backgroundColor: lightTheme.colors.primary,
-    paddingHorizontal: lightTheme.spacing.lg,
-    borderRadius: lightTheme.borderRadius.md,
-    justifyContent: 'center',
-  },
-  buttonText: {
-    ...lightTheme.typography.label,
-    color: lightTheme.colors.primaryText,
+  emptyList: {
+    flexGrow: 1,
   },
 });
