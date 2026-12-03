@@ -10,9 +10,14 @@ export type HomeStackParamList = {
   Details: { itemId: number };
 };
 
+export type FavouritesStackParamList = {
+  FavouritesList: undefined;
+  Details: { itemId: number };
+};
+
 export type MainTabParamList = {
   HomeTab: NavigatorScreenParams<HomeStackParamList>;
-  FavouritesTab: undefined;
+  FavouritesTab: NavigatorScreenParams<FavouritesStackParamList>;
 };
 
 export type RootStackParamList = {

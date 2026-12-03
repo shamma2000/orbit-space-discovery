@@ -3,7 +3,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Feather from '@expo/vector-icons/Feather';
 import { MainTabParamList } from './types';
 import { HomeStackNavigator } from './HomeStackNavigator';
-import { FavouritesScreen } from '../features/favourites/screens/FavouritesScreen';
+import { FavouritesStackNavigator } from './FavouritesStackNavigator';
 import { lightTheme } from '../theme';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -28,21 +28,19 @@ export function MainTabNavigator() {
           minHeight: 60,
           paddingBottom: 6,
         },
-        headerStyle: { backgroundColor: lightTheme.colors.surface },
-        headerTintColor: lightTheme.colors.textPrimary,
+        headerShown: false,
       }}>
       <Tab.Screen
         name="HomeTab"
         component={HomeStackNavigator}
         options={{
           title: 'Home',
-          headerShown: false,
           tabBarIcon: renderHomeIcon,
         }}
       />
       <Tab.Screen
         name="FavouritesTab"
-        component={FavouritesScreen}
+        component={FavouritesStackNavigator}
         options={{
           title: 'Favourites',
           tabBarIcon: renderFavouritesIcon,

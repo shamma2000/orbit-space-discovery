@@ -7,6 +7,7 @@ import { RootNavigator } from './src/navigation/RootNavigator';
 import { store } from './src/store';
 import { useAppDispatch, useAppSelector } from './src/store/hooks';
 import { restoreSessionThunk } from './src/features/auth/authSlice';
+import { loadFavouritesThunk } from './src/features/favourites/favouritesSlice';
 import { lightTheme } from './src/theme';
 
 function AppShell() {
@@ -15,6 +16,7 @@ function AppShell() {
 
   useEffect(() => {
     dispatch(restoreSessionThunk());
+    dispatch(loadFavouritesThunk());
   }, [dispatch]);
 
   if (isRestoring) {
