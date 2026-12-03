@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -17,13 +17,17 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import Feather from '@expo/vector-icons/Feather';
 import { AuthStackParamList } from '../../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
-import { lightTheme } from '../../../theme';
+import { AppTheme } from '../../../theme';
+import { useAppTheme } from '../../../theme/ThemeContext';
 import { clearAuthError, registerThunk } from '../authSlice';
 import { RegisterFormValues, registerSchema } from '../validation';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Register'>;
 
 export function RegisterScreen({ navigation }: Props) {
+  const { theme } = useAppTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
   const dispatch = useAppDispatch();
   const { isLoading, error } = useAppSelector(state => state.auth);
 
@@ -70,7 +74,7 @@ export function RegisterScreen({ navigation }: Props) {
             <Feather
               name="alert-circle"
               size={18}
-              color={lightTheme.colors.danger}
+              color={theme.colors.danger}
             />
             <Text style={styles.errorBannerText}>{error}</Text>
           </View>
@@ -84,7 +88,7 @@ export function RegisterScreen({ navigation }: Props) {
             <TextInput
               style={[styles.input, errors.firstName && styles.inputError]}
               placeholder="Ada"
-              placeholderTextColor={lightTheme.colors.textMuted}
+              placeholderTextColor={theme.colors.textMuted}
               onBlur={onBlur}
               onChangeText={onChange}
               value={value}
@@ -103,7 +107,7 @@ export function RegisterScreen({ navigation }: Props) {
             <TextInput
               style={[styles.input, errors.lastName && styles.inputError]}
               placeholder="Lovelace"
-              placeholderTextColor={lightTheme.colors.textMuted}
+              placeholderTextColor={theme.colors.textMuted}
               onBlur={onBlur}
               onChangeText={onChange}
               value={value}
@@ -122,7 +126,7 @@ export function RegisterScreen({ navigation }: Props) {
             <TextInput
               style={[styles.input, errors.username && styles.inputError]}
               placeholder="adalovelace"
-              placeholderTextColor={lightTheme.colors.textMuted}
+              placeholderTextColor={theme.colors.textMuted}
               autoCapitalize="none"
               autoCorrect={false}
               onBlur={onBlur}
@@ -143,7 +147,7 @@ export function RegisterScreen({ navigation }: Props) {
             <TextInput
               style={[styles.input, errors.email && styles.inputError]}
               placeholder="ada@example.com"
-              placeholderTextColor={lightTheme.colors.textMuted}
+              placeholderTextColor={theme.colors.textMuted}
               keyboardType="email-address"
               autoCapitalize="none"
               onBlur={onBlur}
@@ -164,7 +168,7 @@ export function RegisterScreen({ navigation }: Props) {
             <TextInput
               style={[styles.input, errors.password && styles.inputError]}
               placeholder="At least 6 characters"
-              placeholderTextColor={lightTheme.colors.textMuted}
+              placeholderTextColor={theme.colors.textMuted}
               secureTextEntry
               autoCapitalize="none"
               onBlur={onBlur}
@@ -182,7 +186,7 @@ export function RegisterScreen({ navigation }: Props) {
           onPress={() => handleSubmit(onSubmit)()}
           disabled={isLoading}>
           {isLoading ? (
-            <ActivityIndicator color={lightTheme.colors.primaryText} />
+            <ActivityIndicator color={theme.colors.primaryText} />
           ) : (
             <Text style={styles.primaryButtonText}>Register</Text>
           )}
@@ -201,84 +205,85 @@ export function RegisterScreen({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: lightTheme.colors.background },
-  container: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    padding: lightTheme.spacing.xl,
-  },
-  title: {
-    ...lightTheme.typography.h1,
-    color: lightTheme.colors.textPrimary,
-  },
-  subtitle: {
-    ...lightTheme.typography.body,
-    color: lightTheme.colors.textSecondary,
-    marginTop: lightTheme.spacing.xs,
-    marginBottom: lightTheme.spacing.lg,
-  },
-  errorBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: lightTheme.spacing.sm,
-    backgroundColor: lightTheme.colors.dangerLight,
-    padding: lightTheme.spacing.md,
-    borderRadius: lightTheme.borderRadius.md,
-    marginBottom: lightTheme.spacing.md,
-  },
-  errorBannerText: {
-    ...lightTheme.typography.caption,
-    color: lightTheme.colors.danger,
-    flex: 1,
-  },
-  label: {
-    ...lightTheme.typography.label,
-    color: lightTheme.colors.textPrimary,
-    marginBottom: lightTheme.spacing.xs,
-    marginTop: lightTheme.spacing.sm,
-  },
-  input: {
-    backgroundColor: lightTheme.colors.surface,
-    borderWidth: 1,
-    borderColor: lightTheme.colors.border,
-    borderRadius: lightTheme.borderRadius.md,
-    paddingHorizontal: lightTheme.spacing.md,
-    minHeight: lightTheme.minTouchTarget,
-    ...lightTheme.typography.body,
-    color: lightTheme.colors.textPrimary,
-  },
-  inputError: {
-    borderColor: lightTheme.colors.danger,
-  },
-  fieldError: {
-    ...lightTheme.typography.caption,
-    color: lightTheme.colors.danger,
-    marginTop: lightTheme.spacing.xs,
-  },
-  primaryButton: {
-    minHeight: lightTheme.minTouchTarget,
-    backgroundColor: lightTheme.colors.primary,
-    borderRadius: lightTheme.borderRadius.md,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: lightTheme.spacing.xl,
-  },
-  disabledButton: {
-    opacity: 0.7,
-  },
-  primaryButtonText: {
-    ...lightTheme.typography.bodyBold,
-    color: lightTheme.colors.primaryText,
-  },
-  linkButton: {
-    minHeight: lightTheme.minTouchTarget,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: lightTheme.spacing.sm,
-  },
-  linkText: {
-    ...lightTheme.typography.label,
-    color: lightTheme.colors.primary,
-  },
-});
+const createStyles = (theme: AppTheme) =>
+  StyleSheet.create({
+    flex: { flex: 1, backgroundColor: theme.colors.background },
+    container: {
+      flexGrow: 1,
+      justifyContent: 'center',
+      padding: theme.spacing.xl,
+    },
+    title: {
+      ...theme.typography.h1,
+      color: theme.colors.textPrimary,
+    },
+    subtitle: {
+      ...theme.typography.body,
+      color: theme.colors.textSecondary,
+      marginTop: theme.spacing.xs,
+      marginBottom: theme.spacing.lg,
+    },
+    errorBanner: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing.sm,
+      backgroundColor: theme.colors.dangerLight,
+      padding: theme.spacing.md,
+      borderRadius: theme.borderRadius.md,
+      marginBottom: theme.spacing.md,
+    },
+    errorBannerText: {
+      ...theme.typography.caption,
+      color: theme.colors.danger,
+      flex: 1,
+    },
+    label: {
+      ...theme.typography.label,
+      color: theme.colors.textPrimary,
+      marginBottom: theme.spacing.xs,
+      marginTop: theme.spacing.sm,
+    },
+    input: {
+      backgroundColor: theme.colors.surface,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      borderRadius: theme.borderRadius.md,
+      paddingHorizontal: theme.spacing.md,
+      minHeight: theme.minTouchTarget,
+      ...theme.typography.body,
+      color: theme.colors.textPrimary,
+    },
+    inputError: {
+      borderColor: theme.colors.danger,
+    },
+    fieldError: {
+      ...theme.typography.caption,
+      color: theme.colors.danger,
+      marginTop: theme.spacing.xs,
+    },
+    primaryButton: {
+      minHeight: theme.minTouchTarget,
+      backgroundColor: theme.colors.primary,
+      borderRadius: theme.borderRadius.md,
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginTop: theme.spacing.xl,
+    },
+    disabledButton: {
+      opacity: 0.7,
+    },
+    primaryButtonText: {
+      ...theme.typography.bodyBold,
+      color: theme.colors.primaryText,
+    },
+    linkButton: {
+      minHeight: theme.minTouchTarget,
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginTop: theme.spacing.sm,
+    },
+    linkText: {
+      ...theme.typography.label,
+      color: theme.colors.primary,
+    },
+  });

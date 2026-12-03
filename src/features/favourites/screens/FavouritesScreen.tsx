@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { FavouritesStackParamList } from '../../../navigation/types';
@@ -6,11 +6,15 @@ import { ArticleCard } from '../../articles/components/ArticleCard';
 import { EmptyView } from '../../../components/StateViews';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { toggleFavouriteThunk } from '../favouritesSlice';
-import { lightTheme } from '../../../theme';
+import { AppTheme } from '../../../theme';
+import { useAppTheme } from '../../../theme/ThemeContext';
 
 type Props = NativeStackScreenProps<FavouritesStackParamList, 'FavouritesList'>;
 
 export function FavouritesScreen({ navigation }: Props) {
+  const { theme } = useAppTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
   const dispatch = useAppDispatch();
   const favouriteItems = useAppSelector(state => state.favourites.items);
 
@@ -42,15 +46,16 @@ export function FavouritesScreen({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: lightTheme.colors.background,
-  },
-  listContent: {
-    padding: lightTheme.spacing.lg,
-  },
-  emptyList: {
-    flexGrow: 1,
-  },
-});
+const createStyles = (theme: AppTheme) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: theme.colors.background,
+    },
+    listContent: {
+      padding: theme.spacing.lg,
+    },
+    emptyList: {
+      flexGrow: 1,
+    },
+  });

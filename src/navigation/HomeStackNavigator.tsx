@@ -1,41 +1,49 @@
 import React from 'react';
-import { StyleSheet, TouchableOpacity } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import Feather from '@expo/vector-icons/Feather';
 import { HomeStackParamList } from './types';
 import { HomeScreen } from '../features/articles/screens/HomeScreen';
 import { DetailsScreen } from '../features/articles/screens/DetailsScreen';
+import { ThemeToggleButton } from '../components/ThemeToggleButton';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { logoutThunk } from '../features/auth/authSlice';
-import { lightTheme } from '../theme';
+import { MIN_TOUCH_TARGET } from '../theme';
+import { useAppTheme } from '../theme/ThemeContext';
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
 
-function HeaderLogoutButton() {
+function HeaderActions() {
   const dispatch = useAppDispatch();
+  const { theme } = useAppTheme();
+
   return (
-    <TouchableOpacity
-      style={styles.logoutButton}
-      onPress={() => dispatch(logoutThunk())}
-      accessibilityLabel="Log out">
-      <Feather name="log-out" size={20} color={lightTheme.colors.danger} />
-    </TouchableOpacity>
+    <View style={styles.actionsRow}>
+      <ThemeToggleButton />
+      <TouchableOpacity
+        style={styles.logoutButton}
+        onPress={() => dispatch(logoutThunk())}
+        accessibilityLabel="Log out">
+        <Feather name="log-out" size={20} color={theme.colors.danger} />
+      </TouchableOpacity>
+    </View>
   );
 }
 
 function renderHeaderRight() {
-  return <HeaderLogoutButton />;
+  return <HeaderActions />;
 }
 
 export function HomeStackNavigator() {
+  const { theme } = useAppTheme();
   const user = useAppSelector(state => state.auth.user);
   const greeting = user ? `Hi, ${user.firstName}` : 'Orbit Space News';
 
   return (
     <Stack.Navigator
       screenOptions={{
-        headerStyle: { backgroundColor: lightTheme.colors.surface },
-        headerTintColor: lightTheme.colors.textPrimary,
+        headerStyle: { backgroundColor: theme.colors.surface },
+        headerTintColor: theme.colors.textPrimary,
       }}>
       <Stack.Screen
         name="HomeList"
@@ -55,9 +63,13 @@ export function HomeStackNavigator() {
 }
 
 const styles = StyleSheet.create({
+  actionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   logoutButton: {
-    minWidth: lightTheme.minTouchTarget,
-    minHeight: lightTheme.minTouchTarget,
+    minWidth: MIN_TOUCH_TARGET,
+    minHeight: MIN_TOUCH_TARGET,
     justifyContent: 'center',
     alignItems: 'center',
   },

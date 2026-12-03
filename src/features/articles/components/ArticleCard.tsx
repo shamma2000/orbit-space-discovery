@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import { Article } from '../types';
-import { lightTheme } from '../../../theme';
+import { formatArticleDate } from '../utils/dateUtils';
+import { AppTheme } from '../../../theme';
+import { useAppTheme } from '../../../theme/ThemeContext';
 
 interface ArticleCardProps {
   article: Article;
@@ -11,24 +13,14 @@ interface ArticleCardProps {
   onToggleFavourite?: () => void;
 }
 
-export function formatArticleDate(isoDate: string): string {
-  const date = new Date(isoDate);
-  if (Number.isNaN(date.getTime())) {
-    return '';
-  }
-  return date.toLocaleDateString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
-}
-
 export function ArticleCard({
   article,
   onPress,
   isFavourite = false,
   onToggleFavourite,
 }: ArticleCardProps) {
+  const { theme } = useAppTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const [imageError, setImageError] = useState(false);
 
   return (
@@ -47,11 +39,7 @@ export function ArticleCard({
         />
       ) : (
         <View style={styles.imageFallback}>
-          <Feather
-            name="image"
-            size={32}
-            color={lightTheme.colors.textMuted}
-          />
+          <Feather name="image" size={32} color={theme.colors.textMuted} />
         </View>
       )}
 
@@ -74,9 +62,7 @@ export function ArticleCard({
                 name="heart"
                 size={20}
                 color={
-                  isFavourite
-                    ? lightTheme.colors.danger
-                    : lightTheme.colors.textMuted
+                  isFavourite ? theme.colors.danger : theme.colors.textMuted
                 }
               />
             </TouchableOpacity>
@@ -94,67 +80,68 @@ export function ArticleCard({
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: lightTheme.colors.surface,
-    borderRadius: lightTheme.borderRadius.lg,
-    borderWidth: 1,
-    borderColor: lightTheme.colors.border,
-    overflow: 'hidden',
-    marginBottom: lightTheme.spacing.md,
-  },
-  image: {
-    width: '100%',
-    height: 170,
-    backgroundColor: lightTheme.colors.surfaceSecondary,
-  },
-  imageFallback: {
-    width: '100%',
-    height: 170,
-    backgroundColor: lightTheme.colors.surfaceSecondary,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  content: {
-    padding: lightTheme.spacing.lg,
-  },
-  metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: lightTheme.spacing.sm,
-    gap: lightTheme.spacing.sm,
-  },
-  sourceBadge: {
-    backgroundColor: lightTheme.colors.primaryLight,
-    paddingHorizontal: lightTheme.spacing.sm,
-    paddingVertical: lightTheme.spacing.xs,
-    borderRadius: lightTheme.borderRadius.sm,
-  },
-  sourceText: {
-    ...lightTheme.typography.caption,
-    fontWeight: '600',
-    color: lightTheme.colors.primary,
-  },
-  dateText: {
-    ...lightTheme.typography.caption,
-    color: lightTheme.colors.textMuted,
-    flex: 1,
-  },
-  favButton: {
-    minWidth: lightTheme.minTouchTarget,
-    minHeight: lightTheme.minTouchTarget,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginVertical: -lightTheme.spacing.sm,
-    marginRight: -lightTheme.spacing.sm,
-  },
-  title: {
-    ...lightTheme.typography.h3,
-    color: lightTheme.colors.textPrimary,
-    marginBottom: lightTheme.spacing.xs,
-  },
-  summary: {
-    ...lightTheme.typography.body,
-    color: lightTheme.colors.textSecondary,
-  },
-});
+const createStyles = (theme: AppTheme) =>
+  StyleSheet.create({
+    card: {
+      backgroundColor: theme.colors.surface,
+      borderRadius: theme.borderRadius.lg,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      overflow: 'hidden',
+      marginBottom: theme.spacing.md,
+    },
+    image: {
+      width: '100%',
+      height: 170,
+      backgroundColor: theme.colors.surfaceSecondary,
+    },
+    imageFallback: {
+      width: '100%',
+      height: 170,
+      backgroundColor: theme.colors.surfaceSecondary,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    content: {
+      padding: theme.spacing.lg,
+    },
+    metaRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: theme.spacing.sm,
+      gap: theme.spacing.sm,
+    },
+    sourceBadge: {
+      backgroundColor: theme.colors.primaryLight,
+      paddingHorizontal: theme.spacing.sm,
+      paddingVertical: theme.spacing.xs,
+      borderRadius: theme.borderRadius.sm,
+    },
+    sourceText: {
+      ...theme.typography.caption,
+      fontWeight: '600',
+      color: theme.colors.primary,
+    },
+    dateText: {
+      ...theme.typography.caption,
+      color: theme.colors.textMuted,
+      flex: 1,
+    },
+    favButton: {
+      minWidth: theme.minTouchTarget,
+      minHeight: theme.minTouchTarget,
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginVertical: -theme.spacing.sm,
+      marginRight: -theme.spacing.sm,
+    },
+    title: {
+      ...theme.typography.h3,
+      color: theme.colors.textPrimary,
+      marginBottom: theme.spacing.xs,
+    },
+    summary: {
+      ...theme.typography.body,
+      color: theme.colors.textSecondary,
+    },
+  });

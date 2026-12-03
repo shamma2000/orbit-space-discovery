@@ -4,7 +4,7 @@ import Feather from '@expo/vector-icons/Feather';
 import { MainTabParamList } from './types';
 import { HomeStackNavigator } from './HomeStackNavigator';
 import { FavouritesStackNavigator } from './FavouritesStackNavigator';
-import { lightTheme } from '../theme';
+import { useAppTheme } from '../theme/ThemeContext';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
@@ -17,14 +17,16 @@ function renderFavouritesIcon({ color, size }: { color: string; size: number }) 
 }
 
 export function MainTabNavigator() {
+  const { theme } = useAppTheme();
+
   return (
     <Tab.Navigator
       screenOptions={{
-        tabBarActiveTintColor: lightTheme.colors.primary,
-        tabBarInactiveTintColor: lightTheme.colors.textMuted,
+        tabBarActiveTintColor: theme.colors.primary,
+        tabBarInactiveTintColor: theme.colors.textMuted,
         tabBarStyle: {
-          backgroundColor: lightTheme.colors.surface,
-          borderTopColor: lightTheme.colors.border,
+          backgroundColor: theme.colors.surface,
+          borderTopColor: theme.colors.border,
           minHeight: 60,
           paddingBottom: 6,
         },
