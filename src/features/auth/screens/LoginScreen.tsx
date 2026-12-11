@@ -75,7 +75,10 @@ export function LoginScreen({ navigation }: Props) {
               size={18}
               color={theme.colors.danger}
             />
-            <Text style={styles.errorBannerText}>{error}</Text>
+            <Text style={styles.errorBannerText}>
+              {error} — DummyJSON only accepts built-in demo accounts (e.g.
+              emilys / emilyspass). Registration is simulated.
+            </Text>
           </View>
         ) : null}
 
@@ -168,7 +171,7 @@ export function LoginScreen({ navigation }: Props) {
 
         <TouchableOpacity style={styles.demoButton} onPress={fillDemoUser}>
           <Text style={styles.demoButtonText}>
-            Fill DummyJSON demo user (emilys)
+            Tap to fill DummyJSON test account (emilys / emilyspass)
           </Text>
         </TouchableOpacity>
 
