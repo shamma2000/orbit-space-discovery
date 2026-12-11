@@ -1,10 +1,11 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
@@ -25,6 +26,8 @@ interface SearchFilterBarProps {
   onChangeSearch: (text: string) => void;
   selectedSource: string;
   onSelectSource: (source: string) => void;
+  resultCount?: number;
+  isUpdating?: boolean;
 }
 
 export function SearchFilterBar({
@@ -32,31 +35,62 @@ export function SearchFilterBar({
   onChangeSearch,
   selectedSource,
   onSelectSource,
+  resultCount,
+  isUpdating = false,
 }: SearchFilterBarProps) {
   const { theme } = useAppTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
+  const [isFocused, setIsFocused] = useState(false);
+
+  const countLabel = useMemo(() => {
+    if (resultCount === undefined) {
+      return null;
+    }
+    const noun = resultCount === 1 ? 'dispatch' : 'dispatches';
+    if (selectedSource !== 'All') {
+      return `${selectedSource} · ${resultCount} ${noun}`;
+    }
+    return `${resultCount} ${noun}`;
+  }, [resultCount, selectedSource]);
 
   return (
     <View style={styles.wrapper}>
-      <View style={styles.searchBox}>
-        <Feather name="search" size={18} color={theme.colors.textMuted} />
+      <View style={[styles.searchBox, isFocused && styles.searchBoxFocused]}>
+        <Feather
+          name="search"
+          size={17}
+          color={isFocused ? theme.colors.primary : theme.colors.textMuted}
+        />
         <TextInput
           style={styles.input}
-          placeholder="Search space news (e.g. Mars, Artemis)..."
+          placeholder="Search missions, telescopes, orbits..."
           placeholderTextColor={theme.colors.textMuted}
+          selectionColor={theme.colors.primary}
           value={searchText}
           onChangeText={onChangeSearch}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setIsFocused(false)}
           returnKeyType="search"
           autoCapitalize="none"
           autoCorrect={false}
         />
         {searchText.length > 0 ? (
-          <TouchableOpacity
-            style={styles.clearButton}
+          <Pressable
+            style={({ pressed }) => [
+              styles.clearButton,
+              pressed && styles.pressed,
+            ]}
             onPress={() => onChangeSearch('')}
+            accessibilityRole="button"
             accessibilityLabel="Clear search">
-            <Feather name="x" size={18} color={theme.colors.textSecondary} />
-          </TouchableOpacity>
+            <View style={styles.clearPill}>
+              <Feather
+                name="x"
+                size={14}
+                color={theme.colors.textSecondary}
+              />
+            </View>
+          </Pressable>
         ) : null}
       </View>
 
@@ -67,9 +101,13 @@ export function SearchFilterBar({
         {NEWS_SOURCE_CHIPS.map(source => {
           const isActive = selectedSource === source;
           return (
-            <TouchableOpacity
+            <Pressable
               key={source}
-              style={[styles.chip, isActive && styles.chipActive]}
+              style={({ pressed }) => [
+                styles.chip,
+                isActive && styles.chipActive,
+                pressed && styles.pressed,
+              ]}
               onPress={() => onSelectSource(source)}
               accessibilityRole="button"
               accessibilityState={{ selected: isActive }}>
@@ -77,10 +115,24 @@ export function SearchFilterBar({
                 style={[styles.chipText, isActive && styles.chipTextActive]}>
                 {source}
               </Text>
-            </TouchableOpacity>
+            </Pressable>
           );
         })}
       </ScrollView>
+
+      {countLabel || isUpdating ? (
+        <View style={styles.telemetryRow}>
+          <Text style={styles.telemetryCount}>
+            {countLabel ?? 'Observatory feed'}
+          </Text>
+          {isUpdating ? (
+            <View style={styles.syncPill}>
+              <ActivityIndicator size="small" color={theme.colors.teal} />
+              <Text style={styles.syncText}>Updating</Text>
+            </View>
+          ) : null}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -88,21 +140,24 @@ export function SearchFilterBar({
 const createStyles = (theme: AppTheme) =>
   StyleSheet.create({
     wrapper: {
-      backgroundColor: theme.colors.surface,
-      borderBottomWidth: 1,
-      borderBottomColor: theme.colors.border,
-      paddingTop: theme.spacing.md,
-      paddingBottom: theme.spacing.sm,
+      paddingTop: theme.spacing.sm,
+      paddingBottom: theme.spacing.xs,
     },
     searchBox: {
       flexDirection: 'row',
       alignItems: 'center',
-      backgroundColor: theme.colors.surfaceSecondary,
+      backgroundColor: theme.colors.backgroundSecondary,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
       borderRadius: theme.borderRadius.md,
-      marginHorizontal: theme.spacing.lg,
+      marginHorizontal: theme.spacing.xl,
       paddingHorizontal: theme.spacing.md,
       minHeight: theme.minTouchTarget,
       gap: theme.spacing.sm,
+    },
+    searchBoxFocused: {
+      backgroundColor: theme.colors.surface,
+      borderColor: theme.colors.primary,
     },
     input: {
       flex: 1,
@@ -115,19 +170,27 @@ const createStyles = (theme: AppTheme) =>
       minHeight: theme.minTouchTarget,
       justifyContent: 'center',
       alignItems: 'center',
-      marginRight: -theme.spacing.sm,
+      marginRight: -theme.spacing.md,
+    },
+    clearPill: {
+      width: 24,
+      height: 24,
+      borderRadius: theme.borderRadius.full,
+      backgroundColor: theme.colors.border,
+      justifyContent: 'center',
+      alignItems: 'center',
     },
     chipsContainer: {
-      paddingHorizontal: theme.spacing.lg,
+      paddingHorizontal: theme.spacing.xl,
       paddingTop: theme.spacing.md,
-      paddingBottom: theme.spacing.xs,
+      paddingBottom: theme.spacing.sm,
       gap: theme.spacing.sm,
     },
     chip: {
       minHeight: 44,
-      paddingHorizontal: theme.spacing.md,
+      paddingHorizontal: 14,
       borderRadius: theme.borderRadius.full,
-      backgroundColor: theme.colors.surfaceSecondary,
+      backgroundColor: theme.colors.surface,
       borderWidth: 1,
       borderColor: theme.colors.border,
       justifyContent: 'center',
@@ -138,11 +201,34 @@ const createStyles = (theme: AppTheme) =>
       borderColor: theme.colors.primary,
     },
     chipText: {
-      ...theme.typography.caption,
-      fontWeight: '600',
+      ...theme.typography.label,
       color: theme.colors.textSecondary,
     },
     chipTextActive: {
       color: theme.colors.primaryText,
+    },
+    pressed: {
+      opacity: 0.78,
+    },
+    telemetryRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: theme.spacing.xl,
+      paddingTop: theme.spacing.xs,
+      paddingBottom: theme.spacing.xs,
+    },
+    telemetryCount: {
+      ...theme.typography.metric,
+      color: theme.colors.textMuted,
+    },
+    syncPill: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+    },
+    syncText: {
+      ...theme.typography.micro,
+      color: theme.colors.teal,
     },
   });

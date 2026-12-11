@@ -1,24 +1,30 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
 import { AuthStackParamList } from '../../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
-import { AppTheme } from '../../../theme';
+import { AppTheme, MIN_TOUCH_TARGET } from '../../../theme';
 import { useAppTheme } from '../../../theme/ThemeContext';
+import { CosmicButton } from '../../../components/CosmicButton';
+import { CosmicInput } from '../../../components/CosmicInput';
+import {
+  CelestialArcBackdrop,
+  EditorialDivider,
+} from '../../../components/CosmicGraphics';
+import { ThemeToggleButton } from '../../../components/ThemeToggleButton';
 import { clearAuthError, registerThunk } from '../authSlice';
 import { RegisterFormValues, registerSchema } from '../validation';
 
@@ -26,10 +32,15 @@ type Props = NativeStackScreenProps<AuthStackParamList, 'Register'>;
 
 export function RegisterScreen({ navigation }: Props) {
   const { theme } = useAppTheme();
-  const styles = useMemo(() => createStyles(theme), [theme]);
+  const insets = useSafeAreaInsets();
+  const styles = useMemo(
+    () => createStyles(theme, insets.top, insets.bottom),
+    [theme, insets.top, insets.bottom],
+  );
 
   const dispatch = useAppDispatch();
   const { isLoading, error } = useAppSelector(state => state.auth);
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     control,
@@ -61,13 +72,43 @@ export function RegisterScreen({ navigation }: Props) {
     <KeyboardAvoidingView
       style={styles.flex}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <CelestialArcBackdrop width={240} height={190} />
+
+      <View style={styles.topRow}>
+        <Pressable
+          style={({ pressed }) => [
+            styles.backTouchTarget,
+            pressed && styles.pressed,
+          ]}
+          onPress={() => {
+            dispatch(clearAuthError());
+            navigation.goBack();
+          }}
+          accessibilityRole="button"
+          accessibilityLabel="Back to sign in">
+          <View style={styles.backPill}>
+            <Feather
+              name="arrow-left"
+              size={18}
+              color={theme.colors.textPrimary}
+            />
+          </View>
+        </Pressable>
+        <ThemeToggleButton />
+      </View>
+
       <ScrollView
         contentContainerStyle={styles.container}
-        keyboardShouldPersistTaps="handled">
-        <Text style={styles.title}>Create Account</Text>
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}>
+        <Text style={styles.eyebrow}>New Observer</Text>
+        <Text style={styles.title}>Create account</Text>
         <Text style={styles.subtitle}>
-          Join Orbit to save your favourite space stories
+          Join Orbit to save your favourite spaceflight stories and scientific
+          dispatches.
         </Text>
+
+        <EditorialDivider style={styles.divider} />
 
         {error ? (
           <View style={styles.errorBanner}>
@@ -80,210 +121,263 @@ export function RegisterScreen({ navigation }: Props) {
           </View>
         ) : null}
 
-        <Text style={styles.label}>First Name</Text>
-        <Controller
-          control={control}
-          name="firstName"
-          render={({ field: { onChange, onBlur, value } }) => (
-            <TextInput
-              style={[styles.input, errors.firstName && styles.inputError]}
-              placeholder="Ada"
-              placeholderTextColor={theme.colors.textMuted}
-              onBlur={onBlur}
-              onChangeText={onChange}
-              value={value}
+        <View style={styles.nameRow}>
+          <View style={styles.nameCol}>
+            <Controller
+              control={control}
+              name="firstName"
+              render={({ field: { onChange, onBlur, value } }) => (
+                <CosmicInput
+                  label="First Name"
+                  placeholder="Ada"
+                  onBlur={onBlur}
+                  onChangeText={onChange}
+                  value={value}
+                  error={errors.firstName?.message}
+                />
+              )}
             />
-          )}
-        />
-        {errors.firstName ? (
-          <Text style={styles.fieldError}>{errors.firstName.message}</Text>
-        ) : null}
+          </View>
 
-        <Text style={styles.label}>Last Name</Text>
-        <Controller
-          control={control}
-          name="lastName"
-          render={({ field: { onChange, onBlur, value } }) => (
-            <TextInput
-              style={[styles.input, errors.lastName && styles.inputError]}
-              placeholder="Lovelace"
-              placeholderTextColor={theme.colors.textMuted}
-              onBlur={onBlur}
-              onChangeText={onChange}
-              value={value}
+          <View style={styles.nameCol}>
+            <Controller
+              control={control}
+              name="lastName"
+              render={({ field: { onChange, onBlur, value } }) => (
+                <CosmicInput
+                  label="Last Name"
+                  placeholder="Lovelace"
+                  onBlur={onBlur}
+                  onChangeText={onChange}
+                  value={value}
+                  error={errors.lastName?.message}
+                />
+              )}
             />
-          )}
-        />
-        {errors.lastName ? (
-          <Text style={styles.fieldError}>{errors.lastName.message}</Text>
-        ) : null}
+          </View>
+        </View>
 
-        <Text style={styles.label}>Username</Text>
         <Controller
           control={control}
           name="username"
           render={({ field: { onChange, onBlur, value } }) => (
-            <TextInput
-              style={[styles.input, errors.username && styles.inputError]}
+            <CosmicInput
+              label="Username"
               placeholder="adalovelace"
-              placeholderTextColor={theme.colors.textMuted}
               autoCapitalize="none"
               autoCorrect={false}
+              leftIcon={
+                <Feather
+                  name="user"
+                  size={17}
+                  color={theme.colors.textMuted}
+                />
+              }
               onBlur={onBlur}
               onChangeText={onChange}
               value={value}
+              error={errors.username?.message}
             />
           )}
         />
-        {errors.username ? (
-          <Text style={styles.fieldError}>{errors.username.message}</Text>
-        ) : null}
 
-        <Text style={styles.label}>Email</Text>
         <Controller
           control={control}
           name="email"
           render={({ field: { onChange, onBlur, value } }) => (
-            <TextInput
-              style={[styles.input, errors.email && styles.inputError]}
+            <CosmicInput
+              label="Email"
               placeholder="ada@example.com"
-              placeholderTextColor={theme.colors.textMuted}
               keyboardType="email-address"
               autoCapitalize="none"
+              leftIcon={
+                <Feather
+                  name="mail"
+                  size={17}
+                  color={theme.colors.textMuted}
+                />
+              }
               onBlur={onBlur}
               onChangeText={onChange}
               value={value}
+              error={errors.email?.message}
             />
           )}
         />
-        {errors.email ? (
-          <Text style={styles.fieldError}>{errors.email.message}</Text>
-        ) : null}
 
-        <Text style={styles.label}>Password</Text>
         <Controller
           control={control}
           name="password"
           render={({ field: { onChange, onBlur, value } }) => (
-            <TextInput
-              style={[styles.input, errors.password && styles.inputError]}
+            <CosmicInput
+              label="Password"
               placeholder="At least 6 characters"
-              placeholderTextColor={theme.colors.textMuted}
-              secureTextEntry
+              secureTextEntry={!showPassword}
               autoCapitalize="none"
+              leftIcon={
+                <Feather
+                  name="lock"
+                  size={17}
+                  color={theme.colors.textMuted}
+                />
+              }
+              rightAccessory={
+                <Pressable
+                  style={styles.eyeButton}
+                  onPress={() => setShowPassword(prev => !prev)}
+                  accessibilityRole="button"
+                  accessibilityLabel="Toggle password visibility">
+                  <Feather
+                    name={showPassword ? 'eye-off' : 'eye'}
+                    size={17}
+                    color={theme.colors.textSecondary}
+                  />
+                </Pressable>
+              }
               onBlur={onBlur}
               onChangeText={onChange}
               value={value}
+              error={errors.password?.message}
             />
           )}
         />
-        {errors.password ? (
-          <Text style={styles.fieldError}>{errors.password.message}</Text>
-        ) : null}
 
-        <TouchableOpacity
-          style={[styles.primaryButton, isLoading && styles.disabledButton]}
+        <CosmicButton
+          label="Register"
           onPress={() => handleSubmit(onSubmit)()}
-          disabled={isLoading}>
-          {isLoading ? (
-            <ActivityIndicator color={theme.colors.primaryText} />
-          ) : (
-            <Text style={styles.primaryButtonText}>Register</Text>
-          )}
-        </TouchableOpacity>
+          loading={isLoading}
+          style={styles.submitButton}
+        />
 
-        <TouchableOpacity
-          style={styles.linkButton}
-          onPress={() => {
-            dispatch(clearAuthError());
-            navigation.goBack();
-          }}>
-          <Text style={styles.linkText}>Already have an account? Sign In</Text>
-        </TouchableOpacity>
+        <View style={styles.footerRow}>
+          <Text style={styles.footerPrompt}>Already have an account?</Text>
+          <Pressable
+            style={({ pressed }) => [
+              styles.linkButton,
+              pressed && styles.pressed,
+            ]}
+            onPress={() => {
+              dispatch(clearAuthError());
+              navigation.goBack();
+            }}
+            accessibilityRole="button">
+            <Text style={styles.linkText}>Sign In</Text>
+          </Pressable>
+        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
-const createStyles = (theme: AppTheme) =>
+const createStyles = (theme: AppTheme, topInset: number, bottomInset: number) =>
   StyleSheet.create({
-    flex: { flex: 1, backgroundColor: theme.colors.background },
+    flex: {
+      flex: 1,
+      backgroundColor: theme.colors.background,
+    },
+    topRow: {
+      paddingTop: Math.max(topInset, theme.spacing.md) + theme.spacing.xs,
+      paddingHorizontal: theme.spacing.xl,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    backTouchTarget: {
+      minWidth: MIN_TOUCH_TARGET,
+      minHeight: MIN_TOUCH_TARGET,
+      justifyContent: 'center',
+      alignItems: 'flex-start',
+      marginLeft: -4,
+    },
+    backPill: {
+      width: 38,
+      height: 38,
+      borderRadius: theme.borderRadius.full,
+      backgroundColor: theme.colors.surface,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
     container: {
       flexGrow: 1,
-      justifyContent: 'center',
-      padding: theme.spacing.xl,
+      paddingHorizontal: theme.spacing.xxl,
+      paddingTop: theme.spacing.md,
+      paddingBottom: Math.max(bottomInset, theme.spacing.xxl) + theme.spacing.lg,
+    },
+    eyebrow: {
+      ...theme.typography.micro,
+      color: theme.colors.teal,
+      marginBottom: 4,
     },
     title: {
-      ...theme.typography.h1,
+      ...theme.typography.display,
+      fontSize: 28,
+      lineHeight: 34,
       color: theme.colors.textPrimary,
+      marginBottom: theme.spacing.xs,
     },
     subtitle: {
       ...theme.typography.body,
       color: theme.colors.textSecondary,
-      marginTop: theme.spacing.xs,
-      marginBottom: theme.spacing.lg,
+      maxWidth: 320,
+    },
+    divider: {
+      marginVertical: theme.spacing.xl,
     },
     errorBanner: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: theme.spacing.sm,
       backgroundColor: theme.colors.dangerLight,
+      borderWidth: 1,
+      borderColor: theme.colors.danger,
       padding: theme.spacing.md,
       borderRadius: theme.borderRadius.md,
-      marginBottom: theme.spacing.md,
+      marginBottom: theme.spacing.lg,
     },
     errorBannerText: {
       ...theme.typography.caption,
       color: theme.colors.danger,
       flex: 1,
     },
-    label: {
-      ...theme.typography.label,
-      color: theme.colors.textPrimary,
-      marginBottom: theme.spacing.xs,
-      marginTop: theme.spacing.sm,
+    nameRow: {
+      flexDirection: 'row',
+      gap: theme.spacing.md,
     },
-    input: {
-      backgroundColor: theme.colors.surface,
-      borderWidth: 1,
-      borderColor: theme.colors.border,
-      borderRadius: theme.borderRadius.md,
-      paddingHorizontal: theme.spacing.md,
-      minHeight: theme.minTouchTarget,
-      ...theme.typography.body,
-      color: theme.colors.textPrimary,
+    nameCol: {
+      flex: 1,
     },
-    inputError: {
-      borderColor: theme.colors.danger,
+    eyeButton: {
+      minWidth: MIN_TOUCH_TARGET,
+      minHeight: MIN_TOUCH_TARGET,
+      justifyContent: 'center',
+      alignItems: 'center',
     },
-    fieldError: {
-      ...theme.typography.caption,
-      color: theme.colors.danger,
+    submitButton: {
       marginTop: theme.spacing.xs,
     },
-    primaryButton: {
-      minHeight: theme.minTouchTarget,
-      backgroundColor: theme.colors.primary,
-      borderRadius: theme.borderRadius.md,
-      justifyContent: 'center',
+    footerRow: {
+      flexDirection: 'row',
       alignItems: 'center',
-      marginTop: theme.spacing.xl,
+      justifyContent: 'center',
+      marginTop: theme.spacing.lg,
+      gap: 4,
     },
-    disabledButton: {
-      opacity: 0.7,
-    },
-    primaryButtonText: {
-      ...theme.typography.bodyBold,
-      color: theme.colors.primaryText,
+    footerPrompt: {
+      ...theme.typography.caption,
+      color: theme.colors.textSecondary,
     },
     linkButton: {
-      minHeight: theme.minTouchTarget,
+      minHeight: MIN_TOUCH_TARGET,
       justifyContent: 'center',
-      alignItems: 'center',
-      marginTop: theme.spacing.sm,
+      paddingHorizontal: theme.spacing.xs,
     },
     linkText: {
       ...theme.typography.label,
       color: theme.colors.primary,
+    },
+    pressed: {
+      opacity: 0.72,
     },
   });

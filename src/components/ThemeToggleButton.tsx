@@ -1,33 +1,56 @@
-import React from 'react';
-import { StyleSheet, TouchableOpacity } from 'react-native';
+import React, { useMemo } from 'react';
+import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
-import { MIN_TOUCH_TARGET } from '../theme';
+import { AppTheme, MIN_TOUCH_TARGET } from '../theme';
 import { useAppTheme } from '../theme/ThemeContext';
 
-export function ThemeToggleButton() {
+interface ThemeToggleButtonProps {
+  style?: StyleProp<ViewStyle>;
+}
+
+export function ThemeToggleButton({ style }: ThemeToggleButtonProps) {
   const { isDark, theme, toggleTheme } = useAppTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
 
   return (
-    <TouchableOpacity
-      style={styles.button}
+    <Pressable
+      style={({ pressed }) => [styles.touchTarget, pressed && styles.pressed, style]}
       onPress={toggleTheme}
+      accessibilityRole="button"
       accessibilityLabel={
         isDark ? 'Switch to light mode' : 'Switch to dark mode'
       }>
-      <Feather
-        name={isDark ? 'sun' : 'moon'}
-        size={20}
-        color={theme.colors.textPrimary}
-      />
-    </TouchableOpacity>
+      <View style={styles.pill}>
+        <Feather
+          name={isDark ? 'sun' : 'moon'}
+          size={17}
+          color={isDark ? theme.colors.primary : theme.colors.textPrimary}
+        />
+      </View>
+    </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
-  button: {
-    minWidth: MIN_TOUCH_TARGET,
-    minHeight: MIN_TOUCH_TARGET,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-});
+const createStyles = (theme: AppTheme) =>
+  StyleSheet.create({
+    touchTarget: {
+      minWidth: MIN_TOUCH_TARGET,
+      minHeight: MIN_TOUCH_TARGET,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    pill: {
+      width: 38,
+      height: 38,
+      borderRadius: theme.borderRadius.full,
+      backgroundColor: theme.colors.surface,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    pressed: {
+      opacity: 0.72,
+      transform: [{ scale: 0.95 }],
+    },
+  });

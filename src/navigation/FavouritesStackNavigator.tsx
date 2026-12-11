@@ -3,14 +3,9 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { FavouritesStackParamList } from './types';
 import { FavouritesScreen } from '../features/favourites/screens/FavouritesScreen';
 import { DetailsScreen } from '../features/articles/screens/DetailsScreen';
-import { ThemeToggleButton } from '../components/ThemeToggleButton';
 import { useAppTheme } from '../theme/ThemeContext';
 
 const Stack = createNativeStackNavigator<FavouritesStackParamList>();
-
-function renderHeaderRight() {
-  return <ThemeToggleButton />;
-}
 
 export function FavouritesStackNavigator() {
   const { theme } = useAppTheme();
@@ -18,22 +13,12 @@ export function FavouritesStackNavigator() {
   return (
     <Stack.Navigator
       screenOptions={{
-        headerStyle: { backgroundColor: theme.colors.surface },
-        headerTintColor: theme.colors.textPrimary,
+        headerShown: false,
+        contentStyle: { backgroundColor: theme.colors.background },
+        animation: 'slide_from_right',
       }}>
-      <Stack.Screen
-        name="FavouritesList"
-        component={FavouritesScreen}
-        options={{
-          title: 'Favourites',
-          headerRight: renderHeaderRight,
-        }}
-      />
-      <Stack.Screen
-        name="Details"
-        component={DetailsScreen}
-        options={{ title: 'Article Details' }}
-      />
+      <Stack.Screen name="FavouritesList" component={FavouritesScreen} />
+      <Stack.Screen name="Details" component={DetailsScreen} />
     </Stack.Navigator>
   );
 }

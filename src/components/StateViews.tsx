@@ -1,14 +1,14 @@
 import React, { useMemo } from 'react';
-import {
-  ActivityIndicator,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import { AppTheme } from '../theme';
 import { useAppTheme } from '../theme/ThemeContext';
+import { CosmicButton } from './CosmicButton';
+import {
+  EmptyConstellationGraphic,
+  EmptyGraphicVariant,
+  ObservatorySpinner,
+} from './CosmicGraphics';
 
 export function LoadingView({ message = 'Loading...' }: { message?: string }) {
   const { theme } = useAppTheme();
@@ -16,8 +16,8 @@ export function LoadingView({ message = 'Loading...' }: { message?: string }) {
 
   return (
     <View style={styles.center}>
-      <ActivityIndicator size="large" color={theme.colors.primary} />
-      <Text style={styles.message}>{message}</Text>
+      <ObservatorySpinner size={48} />
+      <Text style={styles.loadingMessage}>{message}</Text>
     </View>
   );
 }
@@ -36,15 +36,22 @@ export function ErrorView({
 
   return (
     <View style={styles.center}>
-      <View style={styles.iconBadgeError}>
-        <Feather name="alert-triangle" size={28} color={theme.colors.danger} />
+      <View style={styles.graphicWrap}>
+        <EmptyConstellationGraphic variant="signal" size={84} />
       </View>
-      <Text style={styles.title}>Unable to load</Text>
+      <Text style={styles.title}>Signal interrupted</Text>
       <Text style={styles.message}>{message}</Text>
-      <TouchableOpacity style={styles.retryButton} onPress={onRetry}>
-        <Feather name="refresh-cw" size={16} color={theme.colors.primaryText} />
-        <Text style={styles.retryText}>Try Again</Text>
-      </TouchableOpacity>
+      <CosmicButton
+        label="Try Again"
+        onPress={onRetry}
+        icon={
+          <Feather
+            name="refresh-cw"
+            size={16}
+            color={theme.colors.primaryText}
+          />
+        }
+      />
     </View>
   );
 }
@@ -52,32 +59,53 @@ export function ErrorView({
 interface EmptyViewProps {
   title?: string;
   message?: string;
-  iconName?: React.ComponentProps<typeof Feather>['name'];
+  iconName?: string;
+  variant?: EmptyGraphicVariant;
   actionLabel?: string;
   onAction?: () => void;
+}
+
+function resolveVariant(
+  variant?: EmptyGraphicVariant,
+  iconName?: string,
+): EmptyGraphicVariant {
+  if (variant) {
+    return variant;
+  }
+  if (iconName === 'search') {
+    return 'search';
+  }
+  if (iconName === 'heart' || iconName === 'bookmark') {
+    return 'archive';
+  }
+  return 'explore';
 }
 
 export function EmptyView({
   title = 'Nothing here yet',
   message = 'No items matched your request.',
-  iconName = 'inbox',
+  iconName,
+  variant,
   actionLabel,
   onAction,
 }: EmptyViewProps) {
   const { theme } = useAppTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
+  const graphicVariant = resolveVariant(variant, iconName);
 
   return (
     <View style={styles.center}>
-      <View style={styles.iconBadgeNeutral}>
-        <Feather name={iconName} size={28} color={theme.colors.primary} />
+      <View style={styles.graphicWrap}>
+        <EmptyConstellationGraphic variant={graphicVariant} size={88} />
       </View>
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.message}>{message}</Text>
       {actionLabel && onAction ? (
-        <TouchableOpacity style={styles.retryButton} onPress={onAction}>
-          <Text style={styles.retryText}>{actionLabel}</Text>
-        </TouchableOpacity>
+        <CosmicButton
+          label={actionLabel}
+          onPress={onAction}
+          variant="secondary"
+        />
       ) : null}
     </View>
   );
@@ -89,50 +117,29 @@ const createStyles = (theme: AppTheme) =>
       flex: 1,
       justifyContent: 'center',
       alignItems: 'center',
-      padding: theme.spacing.xl,
+      paddingHorizontal: theme.spacing.xxxl,
+      paddingVertical: theme.spacing.section,
     },
-    iconBadgeError: {
-      width: 60,
-      height: 60,
-      borderRadius: theme.borderRadius.full,
-      backgroundColor: theme.colors.dangerLight,
-      justifyContent: 'center',
-      alignItems: 'center',
-      marginBottom: theme.spacing.md,
+    graphicWrap: {
+      marginBottom: theme.spacing.lg,
     },
-    iconBadgeNeutral: {
-      width: 60,
-      height: 60,
-      borderRadius: theme.borderRadius.full,
-      backgroundColor: theme.colors.primaryLight,
-      justifyContent: 'center',
-      alignItems: 'center',
-      marginBottom: theme.spacing.md,
+    loadingMessage: {
+      ...theme.typography.caption,
+      color: theme.colors.textSecondary,
+      marginTop: theme.spacing.lg,
+      textAlign: 'center',
     },
     title: {
-      ...theme.typography.h3,
+      ...theme.typography.h2,
       color: theme.colors.textPrimary,
-      marginBottom: theme.spacing.xs,
+      marginBottom: theme.spacing.sm,
       textAlign: 'center',
     },
     message: {
       ...theme.typography.body,
       color: theme.colors.textSecondary,
       textAlign: 'center',
-      marginTop: theme.spacing.xs,
-      marginBottom: theme.spacing.lg,
-    },
-    retryButton: {
-      minHeight: theme.minTouchTarget,
-      paddingHorizontal: theme.spacing.lg,
-      backgroundColor: theme.colors.primary,
-      borderRadius: theme.borderRadius.md,
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: theme.spacing.sm,
-    },
-    retryText: {
-      ...theme.typography.label,
-      color: theme.colors.primaryText,
+      maxWidth: 300,
+      marginBottom: theme.spacing.xxl,
     },
   });

@@ -16,6 +16,7 @@ export type ThemeMode = 'light' | 'dark';
 interface ThemeContextValue {
   mode: ThemeMode;
   isDark: boolean;
+  isThemeLoaded: boolean;
   theme: AppTheme;
   toggleTheme: () => void;
 }
@@ -23,12 +24,14 @@ interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue>({
   mode: 'light',
   isDark: false,
+  isThemeLoaded: true,
   theme: lightTheme,
   toggleTheme: () => {},
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [mode, setMode] = useState<ThemeMode>('light');
+  const [isThemeLoaded, setIsThemeLoaded] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -38,7 +41,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
           setMode(saved);
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (mounted) {
+          setIsThemeLoaded(true);
+        }
+      });
     return () => {
       mounted = false;
     };
@@ -56,10 +64,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     () => ({
       mode,
       isDark: mode === 'dark',
+      isThemeLoaded,
       theme: mode === 'dark' ? darkTheme : lightTheme,
       toggleTheme,
     }),
-    [mode, toggleTheme],
+    [mode, isThemeLoaded, toggleTheme],
   );
 
   return (
