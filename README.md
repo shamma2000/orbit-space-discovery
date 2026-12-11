@@ -33,8 +33,6 @@ IN3210 Mobile Applications Development · Assignment 2
 
 ## Screenshots
 
-> Add your screenshots to `docs/screenshots/` before final submission:
-
 | Login | Home | Details |
 | :---: | :---: | :---: |
 | ![Login](docs/screenshots/login.png) | ![Home](docs/screenshots/home.png) | ![Details](docs/screenshots/details.png) |
