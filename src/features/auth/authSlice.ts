@@ -2,8 +2,10 @@ import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { loginWithDummyJson, registerWithDummyJson } from './authApi';
 import {
   clearAuthSession,
+  findRegisteredUser,
   loadAuthSession,
   saveAuthSession,
+  saveRegisteredUser,
 } from './authStorage';
 import { AuthUser, LoginRequest, RegisterRequest } from './types';
 
@@ -46,6 +48,16 @@ export const loginThunk = createAsyncThunk(
       await saveAuthSession(response.accessToken, user);
       return { token: response.accessToken, user };
     } catch (err) {
+      const registeredUser = await findRegisteredUser(
+        credentials.username,
+        credentials.password,
+      );
+      if (registeredUser) {
+        const sessionToken = `orbit-session-${registeredUser.id}-${Date.now()}`;
+        await saveAuthSession(sessionToken, registeredUser);
+        return { token: sessionToken, user: registeredUser };
+      }
+
       const message =
         err instanceof Error ? err.message : 'Unable to sign in';
       return rejectWithValue(message);
@@ -57,7 +69,8 @@ export const registerThunk = createAsyncThunk(
   'auth/register',
   async (payload: RegisterRequest, { rejectWithValue }) => {
     try {
-      await registerWithDummyJson(payload);
+      const createdUser = await registerWithDummyJson(payload);
+      await saveRegisteredUser(createdUser, payload.password);
     } catch (err) {
       const message =
         err instanceof Error ? err.message : 'Unable to register';

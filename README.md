@@ -20,10 +20,8 @@ IN3210 Mobile Applications Development · Assignment 2
    npx expo start
    ```
    Scan the QR code with **Expo Go** (ensure your phone and computer are on the same Wi-Fi, or run `npx expo start --tunnel`).
-4. **Demo Login Credentials (DummyJSON):**
-   - **Username:** `emilys`
-   - **Password:** `emilyspass`  
-   *(Or tap **"Fill DummyJSON demo user (emilys)"** on the Login screen.)*
+4. **Authentication:**
+   - Register a new account inside the app (simulated via DummyJSON `POST /users/add` and persisted securely with `expo-secure-store`), **or** sign in with an existing DummyJSON test user (e.g., `emilys` / `emilyspass`).
 5. **Run Linter, TypeScript Check, and Tests:**
    ```bash
    npm run lint

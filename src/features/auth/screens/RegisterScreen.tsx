@@ -51,7 +51,7 @@ export function RegisterScreen({ navigation }: Props) {
     if (registerThunk.fulfilled.match(result)) {
       Alert.alert(
         'Account Created',
-        'Registration simulated via DummyJSON. Please sign in with your credentials (or use the demo user).',
+        'Your account has been created. Please sign in with your username and password.',
         [{ text: 'Go to Login', onPress: () => navigation.navigate('Login') }],
       );
     }

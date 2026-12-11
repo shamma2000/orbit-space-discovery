@@ -34,7 +34,6 @@ export function LoginScreen({ navigation }: Props) {
   const {
     control,
     handleSubmit,
-    setValue,
     formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -43,12 +42,6 @@ export function LoginScreen({ navigation }: Props) {
 
   const onSubmit = (values: LoginFormValues) => {
     dispatch(loginThunk(values));
-  };
-
-  const fillDemoUser = () => {
-    setValue('username', 'emilys', { shouldValidate: true });
-    setValue('password', 'emilyspass', { shouldValidate: true });
-    dispatch(clearAuthError());
   };
 
   return (
@@ -75,10 +68,7 @@ export function LoginScreen({ navigation }: Props) {
               size={18}
               color={theme.colors.danger}
             />
-            <Text style={styles.errorBannerText}>
-              {error} — DummyJSON only accepts built-in demo accounts (e.g.
-              emilys / emilyspass). Registration is simulated.
-            </Text>
+            <Text style={styles.errorBannerText}>{error}</Text>
           </View>
         ) : null}
 
@@ -167,12 +157,6 @@ export function LoginScreen({ navigation }: Props) {
           ) : (
             <Text style={styles.primaryButtonText}>Sign In</Text>
           )}
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.demoButton} onPress={fillDemoUser}>
-          <Text style={styles.demoButtonText}>
-            Tap to fill DummyJSON test account (emilys / emilyspass)
-          </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -288,22 +272,11 @@ const createStyles = (theme: AppTheme) =>
       ...theme.typography.bodyBold,
       color: theme.colors.primaryText,
     },
-    demoButton: {
-      minHeight: theme.minTouchTarget,
-      justifyContent: 'center',
-      alignItems: 'center',
-      marginTop: theme.spacing.sm,
-    },
-    demoButtonText: {
-      ...theme.typography.caption,
-      color: theme.colors.textSecondary,
-      textDecorationLine: 'underline',
-    },
     linkButton: {
       minHeight: theme.minTouchTarget,
       justifyContent: 'center',
       alignItems: 'center',
-      marginTop: theme.spacing.xs,
+      marginTop: theme.spacing.md,
     },
     linkText: {
       ...theme.typography.label,

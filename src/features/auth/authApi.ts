@@ -1,4 +1,4 @@
-import { LoginRequest, LoginResponse, RegisterRequest } from './types';
+import { AuthUser, LoginRequest, LoginResponse, RegisterRequest } from './types';
 
 const DUMMYJSON_BASE_URL = 'https://dummyjson.com';
 
@@ -24,7 +24,7 @@ export async function loginWithDummyJson(
 
 export async function registerWithDummyJson(
   payload: RegisterRequest,
-): Promise<void> {
+): Promise<AuthUser> {
   const response = await fetch(`${DUMMYJSON_BASE_URL}/users/add`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -35,4 +35,11 @@ export async function registerWithDummyJson(
   if (!response.ok) {
     throw new Error(data.message || 'Registration failed. Please try again.');
   }
+  return {
+    id: data.id ?? Date.now(),
+    username: payload.username.trim(),
+    firstName: payload.firstName.trim(),
+    lastName: payload.lastName.trim(),
+    email: payload.email.trim(),
+  };
 }
