@@ -62,7 +62,6 @@ export function LoginScreen({ navigation }: Props) {
       <CelestialArcBackdrop width={260} height={220} />
 
       <View style={styles.topRow}>
-        <Text style={styles.stationTag}>Observatory Access</Text>
         <ThemeToggleButton />
       </View>
 
@@ -205,11 +204,7 @@ const createStyles = (theme: AppTheme, topInset: number, bottomInset: number) =>
       paddingHorizontal: theme.spacing.xl,
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'space-between',
-    },
-    stationTag: {
-      ...theme.typography.micro,
-      color: theme.colors.teal,
+      justifyContent: 'flex-end',
     },
     container: {
       flexGrow: 1,
